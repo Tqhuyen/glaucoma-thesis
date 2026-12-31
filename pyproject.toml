@@ -47,3 +47,4 @@ known-third-party = ["wandb"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
