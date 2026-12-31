@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.10"
       - name: Install deps
-        run: pip install -e ".[dev,glaucoma]" scikit-learn scikit-image scipy pandas pillow psutil timm PyWavelets requests
+        run: pip install -e ".[dev,glaucoma]" scikit-learn scikit-image scipy pandas pillow psutil timm==1.0.29 PyWavelets requests
       - name: Lint
         run: ruff check --extend-exclude "*.ipynb" pipeline models tests
       - name: Tests
