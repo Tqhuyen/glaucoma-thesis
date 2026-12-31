@@ -41,6 +41,9 @@ line-length = 120
 select = ["E", "F", "I", "W"]
 ignore = ["E501", "E402"]
 
+[tool.ruff.lint.isort]
+known-third-party = ["wandb"]
+
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

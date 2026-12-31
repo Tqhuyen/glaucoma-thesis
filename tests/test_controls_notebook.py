@@ -243,7 +243,6 @@ def offline_smoke(root):
     ft.load_env_file = lambda: None
     socket.create_connection = lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("Network forbidden"))
     import huggingface_hub
-
     import wandb
 
     def forbidden_download(*args, **kwargs):

@@ -761,6 +761,7 @@ def test_main_all7_reuses_completed_methods_and_reports_honestly(tmp_path, monke
     import sys
 
     import wandb
+
     from pipeline import utils
     from scripts import denoise_cuda_suite as suite
 
