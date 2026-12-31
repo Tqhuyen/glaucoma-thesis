@@ -31,8 +31,20 @@ jobs:
           python-version: "3.10"
       - name: Install deps
         run: pip install -e ".[glaucoma]"
+      - name: Create synthetic volumes
+        run: |
+          python - <<'EOF'
+          import os
+          import numpy as np
+          os.makedirs("/tmp/data")
+          rng = np.random.default_rng(0)
+          for split, n in (("Training", 16), ("Validation", 4), ("Test", 4)):
+              labels = np.arange(n, dtype=np.int64) % 2
+              volumes = rng.integers(30, 70, size=(n, 1, 32, 32, 32), dtype=np.uint8)
+              volumes[labels == 1] += 120
+              np.save(f"/tmp/data/{split}_labels.npy", labels)
+              np.save(f"/tmp/data/{split}_volumes.npy", volumes)
+          EOF
       - name: Smoke train (glaucoma, CPU)
         run: |
-          python -m pipeline.train --cfg configs/glaucoma.yaml --smoke --output-dir /tmp/smoke
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          python -m pipeline.train --cfg configs/glaucoma.yaml --smoke --output-dir /tmp/smoke --set data.data_dir=/tmp/data logging.wandb=false hf.use_auth=false
