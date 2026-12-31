@@ -4,6 +4,15 @@ Thí nghiệm kiến trúc **pyramid/FPN 3D** cho bài toán glaucoma trên Harv
 cùng pipeline với `Simple3DCNN` và các backbone 3D khác. Mã nguồn:
 `models/glaucoma/model.py` (`Pyramid3DCNN`, `architecture: pyramid3dcnn`).
 
+> **Đính chính (trục depth sai trong mọi run bên dưới).** File `.npy` lưu theo thứ tự
+> `(B-scan, depth, lateral)` nhưng loader không xoay về depth-last, nên các stride `(2,2,1)` đã nén
+> **depth** (200→12, 96→6) và giữ nguyên trục **lateral**. Run "aniso 96×96×200" thực tế giữ 200 mẫu
+> lateral, còn `depth_attention` chú ý theo chỉ số B-scan. Các kết luận "mất mẫu trục depth không phải nút
+> thắt", "attention theo depth không tạo lợi ích" và "kiến trúc đã bão hoà" vì vậy **không còn cơ sở**.
+> Số liệu ở mục 5 và 5b được giữ làm lịch sử. Checkpoint cũ được train với trục chưa xoay: không đánh
+> giá chúng qua `GlaucomaNpyDataset` hiện tại.
+> Run kiểm chứng: `notebooks/kaggle_pyramid_resnext_depthfix/`.
+
 ## 1. Động lực
 
 `Simple3DCNN` hiện tại lấy đặc trưng bằng global average pooling sau 4 khối conv. Cách đó giữ

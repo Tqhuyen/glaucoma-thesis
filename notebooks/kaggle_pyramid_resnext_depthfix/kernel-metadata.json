@@ -1,0 +1,22 @@
+{
+  "id": "trnquanghuyn/glaucoma-pyramid-resnext-bil96-depthfix",
+  "title": "Glaucoma Pyramid ResNeXt Bil96 Depthfix",
+  "code_file": "3d_glaucoma_pyramid_resnext_depthfix_kaggle.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [
+    "gpu"
+  ],
+  "dataset_sources": [
+    "trnquanghuyn/glaucoma-secrets"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": [],
+  "docker_image": "gcr.io/kaggle-private-byod/python@sha256:de153e6d303881930c51286216393d56f56b26458d0661350305a1e8144eea01",
+  "machine_shape": "NvidiaTeslaT4"
+}

@@ -108,9 +108,8 @@ class DepthAttentionPool3d(nn.Module):
         self.score = nn.Conv3d(channels, 1, kernel_size=1)
 
     def forward(self, x):
-        w = torch.softmax(self.score(x).mean(dim=(3, 4)), dim=2)
-        z = (x * w.unsqueeze(-1).unsqueeze(-1)).sum(dim=2)
-        return z.mean(dim=(2, 3))
+        w = torch.softmax(self.score(x).mean(dim=(2, 3)), dim=-1)
+        return (x.mean(dim=(2, 3)) * w).sum(dim=-1)
 
 
 def _make_pool(channels: int, kind: str = "gap", grid: int = 2) -> nn.Module:

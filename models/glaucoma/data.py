@@ -15,6 +15,11 @@ def _robust_stats(volume):
 
 
 class GlaucomaNpyDataset(Dataset):
+    """Stored volumes are ``(N, 1, B-scan, depth, lateral)``; items are returned depth-last.
+
+    Every 3D model here treats the last axis as depth (``(2, 2, 1)`` strides, depth attention).
+    """
+
     def __init__(self, data_dir, split, cache_in_ram=False, normalize="minmax", model_input_shape=None):
         self.labels = np.load(os.path.join(data_dir, f"{split}_labels.npy"))
         vp = os.path.join(data_dir, f"{split}_volumes.npy")
@@ -29,7 +34,7 @@ class GlaucomaNpyDataset(Dataset):
         return len(self.labels)
 
     def __getitem__(self, idx):
-        x = np.asarray(self.volumes[idx], dtype=np.float32)
+        x = np.swapaxes(np.asarray(self.volumes[idx], dtype=np.float32), -1, -2)
         if self.normalize == "robust":
             x, _, _ = _robust_stats(x)
         elif self.normalize != "none":

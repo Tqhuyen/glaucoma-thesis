@@ -1,7 +1,9 @@
+import numpy as np
 import pytest
 import torch
 
-from models.glaucoma.model import Pyramid3DCNN, PyramidResNeXt3D
+from models.glaucoma.data import GlaucomaNpyDataset
+from models.glaucoma.model import DepthAttentionPool3d, Pyramid3DCNN, PyramidResNeXt3D
 from pipeline.config import validate_config
 
 HIDDEN = (8, 16, 32, 64)
@@ -121,6 +123,31 @@ def test_resnext_keeps_depth_at_first_stage():
     assert feats[0].shape == (1, 8, 16, 16, 32)
     assert [f.shape[2] for f in feats] == [16, 8, 4, 2]
     assert [f.shape[4] for f in feats] == [32, 16, 8, 4]
+
+
+@pytest.mark.parametrize("normalize", ["minmax", "robust", "none"])
+def test_loader_returns_depth_last(tmp_path, normalize):
+    bscans, depth, lateral = 4, 6, 8
+    layers = np.array([10, 20, 200, 90, 40, 30], dtype=np.uint8)
+    stored = np.broadcast_to(layers[None, None, None, :, None], (2, 1, bscans, depth, lateral))
+    np.save(tmp_path / "Training_volumes.npy", stored)
+    np.save(tmp_path / "Training_labels.npy", np.array([0, 1]))
+
+    x, y = GlaucomaNpyDataset(tmp_path, "Training", normalize=normalize)[1]
+
+    assert x.shape == (1, bscans, lateral, depth)
+    assert int(y) == 1
+    assert torch.equal(x, x[:, :1, :1, :].expand_as(x))
+    assert int(x[0, 0, 0].argmax()) == 2
+
+
+def test_depth_attention_selects_the_depth_slice():
+    pool = DepthAttentionPool3d(1)
+    torch.nn.init.ones_(pool.score.weight)
+    torch.nn.init.zeros_(pool.score.bias)
+    x = torch.zeros(1, 1, 4, 5, 6)
+    x[..., 3] = 20.0
+    assert pool(x).item() == pytest.approx(20.0, abs=1e-3)
 
 
 def test_resnext_config_validates():

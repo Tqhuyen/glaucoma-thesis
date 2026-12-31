@@ -115,11 +115,11 @@ def prepare_aniso96x200() -> str:
         lab = _hf_download(HF_REPO, f"{split}_labels.npy")
         raw = np.load(src, mmap_mode="r")
         out = np.lib.format.open_memmap(
-            root / f"{split}_volumes.npy", mode="w+", dtype=np.uint8, shape=(len(raw), 1, 96, 96, 200)
+            root / f"{split}_volumes.npy", mode="w+", dtype=np.uint8, shape=(len(raw), 1, 96, 200, 96)
         )
         for i in range(len(raw)):
             x = torch.from_numpy(np.asarray(raw[i], dtype=np.float32) / 255.0)
-            y = F.interpolate(x[None], size=(96, 96, 200), mode="trilinear", align_corners=False)[0]
+            y = F.interpolate(x[None], size=(96, 200, 96), mode="trilinear", align_corners=False)[0]
             out[i] = (y.clamp(0, 1) * 255).round().to(torch.uint8).numpy()[None]
             if (i + 1) % 500 == 0:
                 print(split, i + 1, "/", len(raw), flush=True)
