@@ -3,6 +3,7 @@ import copy
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import socket
@@ -1245,6 +1246,7 @@ def offline_smoke():
     def forbidden(*args, **kwargs):
         raise AssertionError("Network/GPU forbidden in smoke")
 
+    platform.platform(aliased=True)
     huggingface_hub.snapshot_download = huggingface_hub.hf_hub_download = forbidden
     torch.cuda.init = forbidden
     kg.ks.subprocess.run = forbidden
